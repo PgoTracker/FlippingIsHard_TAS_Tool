@@ -100,9 +100,12 @@ namespace FlippingIsHardTAS
                 _allHotkeys = new[] { _kEditor, _kMenu, _kHelp, _kSave, _kLoad, _kRecord, _kPlay, _kEdit,
                                       _kPause, _kSlowMo, _kBoost, _kAdvance, _kRewind, _kReset, _kFastFwd };
 
+                _originalMaximumDelta = Time.maximumDeltaTime;
+                _originalTimeScale = Time.timeScale;
                 ApplyDeterministicSettings();
                 SubscribeToFishNet();
-                SceneManager.add_sceneLoaded(new Action<Scene, LoadSceneMode>(OnSceneLoaded));
+                _sceneHook = new Action<Scene, LoadSceneMode>(OnSceneLoaded);
+                SceneManager.add_sceneLoaded(_sceneHook);
 
                 enabled = true;
                 return true;
@@ -231,6 +234,23 @@ namespace FlippingIsHardTAS
         }
 
         /// <summary>Stops every mode and forgets level objects. The recorded run is kept.</summary>
+        private UnityEngine.Events.UnityAction<Scene, LoadSceneMode> _sceneHook;
+        private float _originalMaximumDelta, _originalTimeScale;
+
+        internal void Shutdown()
+        {
+            if (_sceneHook != null) SceneManager.remove_sceneLoaded(_sceneHook);
+            _sceneHook = null;
+            UnsubscribeFromFishNet();
+            try { LeaveLevel(); }
+            finally
+            {
+                Time.maximumDeltaTime = _originalMaximumDelta;
+                Time.timeScale = _originalTimeScale;
+                TASGui.ClearToasts();
+            }
+        }
+
         private void LeaveLevel()
         {
             _editor.ForceClose();

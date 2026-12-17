@@ -24,6 +24,20 @@ namespace FlippingIsHardTAS
             if (_warned.Add(key)) Logger.LogWarning(message);
         }
 
+        private UnityEngine.GameObject _host;
+
+        public override bool Unload()
+        {
+            if (_host != null)
+            {
+                _host.SetActive(false);
+                UnityEngine.Object.DestroyImmediate(_host);
+                _host = null;
+            }
+            _warned.Clear();
+            return true;
+        }
+
         public override void Load()
         {
             Logger = Log;
@@ -38,7 +52,7 @@ namespace FlippingIsHardTAS
             try
             {
                 ClassInjector.RegisterTypeInIl2Cpp<TASBehaviour>();
-                var go = new GameObject("FlippingIsHardTAS");
+                var go = _host = new GameObject("FlippingIsHardTAS");
                 GameObject.DontDestroyOnLoad(go);
                 go.AddComponent<TASBehaviour>();
                 Logger.LogInfo($"Flipping is Hard TAS {MyPluginInfo.PLUGIN_VERSION} loaded — waiting for a level.");
@@ -63,6 +77,12 @@ namespace FlippingIsHardTAS
         private GameObjectFinder _finder;
         private float _nextAttempt = 2f;
         private const float RETRY_INTERVAL = 3f;
+
+        void OnDestroy()
+        {
+            _controller?.Shutdown();
+            _controller = null;
+        }
 
         void Awake()
         {
