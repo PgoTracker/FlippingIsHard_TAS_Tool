@@ -18,7 +18,7 @@ namespace FlippingIsHardTAS
         // Muted, low-saturation tones: the UI sits on top of a bright game for hours, so
         // colour is reserved for state and used as tints rather than solid blocks.
         // Even the "muted" grey must stay comfortably readable on the darkest panel.
-        public static readonly Color Bg          = new Color(0.085f, 0.090f, 0.105f, 0.94f);
+        public static Color Bg { get; }          = new Color(0.085f, 0.090f, 0.105f, 0.94f);
         public static readonly Color BgRaised    = new Color(0.115f, 0.120f, 0.138f, 0.96f);
         public static readonly Color BgInset     = new Color(0.065f, 0.069f, 0.080f, 0.95f);
         public static readonly Color Border      = new Color(1f, 1f, 1f, 0.07f);
